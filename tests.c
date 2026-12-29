@@ -29,17 +29,21 @@
  *
  */
 
-#include <time.h>
-#include <stdio.h>
-#include <assert.h>
-#include "ubasic.h"
+#define VIRT16_GLOBALS_BASE 0x4000
+#define VIRT16_GRAPHICS_BASE 0x5000 // 1024 words (0x5000 - 0x53FF)
+#define VIRT16_CONSOLE_BASE 0x5400  //  256 words (0x5400 - 0x54FF)
+#define VIRT16_FONT_BASE 0x5500     //  384 words (0x5500 - 0x567F)
+#define VIRT16_CONSOLE_UART
+#include <virt16.h>
 
-static const char program_let[] =
-"10 let a = 42\n\
+#include "ubasic.h"
+#include <assert.h>
+#include <stdio.h>
+
+static const char program_let[] = "10 let a = 42\n\
 20 end\n";
 
-static const char program_goto[] =
-"10 goto 50\n\
+static const char program_goto[] = "10 goto 50\n\
 20 goto 40\n\
 30 goto 60\n\
 40 goto 30\n\
@@ -47,8 +51,7 @@ static const char program_goto[] =
 60 let c = 108\n\
 70 end\n";
 
-static const char program_loop[] =
-"10 for i = 0 to 126\n\
+static const char program_loop[] = "10 for i = 0 to 126\n\
 20 for j = 0 to 126\n\
 30 for k = 0 to 10\n\
 40 let a = i * j * k\n\
@@ -58,8 +61,7 @@ rem 45 print a, i, j, k\n\
 70 next i\n\
 80 end\n";
 
-static const char program_fibs[] =
-"20 let a = 1\n\
+static const char program_fibs[] = "20 let a = 1\n\
 40 let b = 1\n\
 60 for i = 0 to 8\n\
 80 let b = a + b\n\
@@ -68,67 +70,57 @@ rem 120 print a, b\n\
 140 next i\n\
 160 end\n";
 
-static const char program_peek_poke[] =
-"10 peek 100 + 20 + 3, a\n\
+static const char program_peek_poke[] = "10 peek 100 + 20 + 3, a\n\
 20 peek 123, z\n\
 30 poke 100 - 1, 99\n\
 40 poke 0, 0\n\
 50 end\n";
 
 /*---------------------------------------------------------------------------*/
-VARIABLE_TYPE peek(VARIABLE_TYPE arg) {
+VARIABLE_TYPE peek(VARIABLE_TYPE arg)
+{
     return arg;
 }
 
 /*---------------------------------------------------------------------------*/
-void poke(VARIABLE_TYPE arg, VARIABLE_TYPE value) {
+void poke(VARIABLE_TYPE arg, VARIABLE_TYPE value)
+{
     assert(arg == value);
 }
 
 /*---------------------------------------------------------------------------*/
-void run(const char program[]) {
-  static int test_num = 0;
-  test_num++;
-  printf("Running test #%u... ", test_num);
-  fflush(stdout);
+void run(const char program[])
+{
+    static int test_num = 0;
+    test_num++;
+    printf("Running test #%u... ", test_num);
 
-  clock_t start_t, end_t;
-  double delta_t;
-
-  start_t = clock();
-
-  ubasic_init_peek_poke(program, &peek, &poke);
-
-  do {
-    ubasic_run();
-  } while(!ubasic_finished());
-
-  end_t = clock();
-  delta_t = (double)(end_t - start_t) / CLOCKS_PER_SEC;
-
-  printf("done. Run time: %.3f s\n", delta_t);
+    ubasic_init_peek_poke(program, &peek, &poke);
+    do
+    {
+        ubasic_run();
+    } while (!ubasic_finished());
 }
 
 /*---------------------------------------------------------------------------*/
-int
-main(void)
+int main(void)
 {
-  run(program_let);
-  assert(ubasic_get_variable(0) == 42);
+    run(program_let);
+    assert(ubasic_get_variable(0) == 42);
 
-  run(program_goto);
-  assert(ubasic_get_variable(2) == 108);
+    run(program_goto);
+    assert(ubasic_get_variable(2) == 108);
 
-  run(program_loop);
-  assert(ubasic_get_variable(0) == (VARIABLE_TYPE)(126 * 126 * 10));
+    run(program_loop);
+    assert(ubasic_get_variable(0) == (VARIABLE_TYPE)(126 * 126 * 10));
 
-  run(program_fibs);
-  assert(ubasic_get_variable(1) == 89);
+    run(program_fibs);
+    assert(ubasic_get_variable(1) == 89);
 
-  run(program_peek_poke);
-  assert(ubasic_get_variable(0) == 123);
-  assert(ubasic_get_variable(25) == 123);
+    run(program_peek_poke);
+    assert(ubasic_get_variable(0) == 123);
+    assert(ubasic_get_variable(25) == 123);
 
-  return 0;
+    return 0;
 }
 /*---------------------------------------------------------------------------*/

@@ -28,28 +28,34 @@
  *
  */
 
+#define VIRT16_GLOBALS_BASE 0x4000
+#define VIRT16_GRAPHICS_BASE 0x5000 // 1024 words (0x5000 - 0x53FF)
+#define VIRT16_CONSOLE_BASE 0x5400  //  256 words (0x5400 - 0x54FF)
+#define VIRT16_FONT_BASE 0x5500     //  384 words (0x5500 - 0x567F)
+#define VIRT16_CONSOLE_UART
+#include <virt16.h>
+
 #include "ubasic.h"
 
-static const char program[] =
-"10 gosub 100\n\
-20 for i = 1 to 10\n\
-30 print i\n\
-40 next i\n\
-50 print \"end\"\n\
-60 end\n\
-100 print \"subroutine\"\n\
-110 return\n";
+static const char program[] = "10 for n = 2 to 100\n\
+20   let p = 1\n\
+30   for d = 2 to n - 1\n\
+40     if n % d = 0 then let p = 0\n\
+50   next d\n\
+60   if p = 1 then print n\n\
+70 next n\n\
+80 end\n";
 
 /*---------------------------------------------------------------------------*/
-int
-main(void)
+int main(void)
 {
-  ubasic_init(program);
+    ubasic_init(program);
 
-  do {
-    ubasic_run();
-  } while(!ubasic_finished());
+    do
+    {
+        ubasic_run();
+    } while (!ubasic_finished());
 
-  return 0;
+    return 0;
 }
 /*---------------------------------------------------------------------------*/

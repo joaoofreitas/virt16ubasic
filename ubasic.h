@@ -35,11 +35,12 @@
 typedef VARIABLE_TYPE (*peek_func)(VARIABLE_TYPE);
 typedef void (*poke_func)(VARIABLE_TYPE, VARIABLE_TYPE);
 
-void ubasic_init(const char *program);
+void ubasic_init(const char* program);
 void ubasic_run(void);
 int ubasic_finished(void);
 
 VARIABLE_TYPE ubasic_get_variable(int varnum);
+void ubasic_init_peek_poke(const char* program, peek_func peek, poke_func poke);
 void ubasic_set_variable(int varum, VARIABLE_TYPE value);
 
 #endif /* __UBASIC_H__ */
