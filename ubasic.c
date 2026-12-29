@@ -358,11 +358,16 @@ goto_statement(void)
 static void
 print_statement(void)
 {
+  int is_empty = 0;
+
   accept(TOKENIZER_PRINT);
   do {
     DEBUG_PRINTF("Print loop\n");
     if(tokenizer_token() == TOKENIZER_STRING) {
       tokenizer_string(string, sizeof(string));
+      if(string[0] == '\0') {
+        is_empty = 1;
+      }
       printf("%s", string);
       tokenizer_next();
     } else if(tokenizer_token() == TOKENIZER_COMMA) {
@@ -379,6 +384,10 @@ print_statement(void)
   } while(tokenizer_token() != TOKENIZER_CR &&
       tokenizer_token() != TOKENIZER_ENDOFINPUT);
   printf("\n");
+
+  if(is_empty) {
+    printf("\n");
+  }
   DEBUG_PRINTF("End of print\n");
   tokenizer_next();
 }
