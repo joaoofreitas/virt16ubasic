@@ -1,18 +1,32 @@
-uBASIC: a really simple BASIC interpreter
-=========================================
+uBASIC: a really simple BASIC interpreter (for Virt16)
+======================================================
 
-http://dunkels.com/adam/ubasic/
+A port of [Adam Dunkels' uBASIC](http://dunkels.com/adam/ubasic/) ([GitHub](https://github.com)) adapted for the **Virt16** virtual machine and its 16×16 console display.
 
-Written in a couple of hours, for the fun of it. Ended up being used in a bunch of places!
+## Dialect & Syntax Notes
 
-The (non-interactive) uBASIC interpreter supports only the most basic BASIC functionality: if/then/else, for/next, let, goto, gosub, print, and mathematical expressions. There is only support for integer variables and the variables can only have single character names. I have added an API that allows for the program that uses the uBASIC interpreter to get and set BASIC variables, so it might be possible to actually use the uBASIC code for something useful (e.g. a small scripting language for an application that has to be really small).
+This interpreter uses **Adam Dunkels' minimal integer BASIC dialect** (not Yuji Kida's mathematical UBASIC or standard Microsoft/Commodore BASIC). Keep these rules in mind when writing scripts:
 
-See the file `use-ubasic.c` for an example of how to use it.
+* **Lowercase only:** All keywords (`let`, `if`, `then`, `else`, `for`, `to`, `next`, `goto`, `gosub`, `return`, `print`, `end`) and single-letter variables (`a`–`z`) must be lowercase.
+* **Integer math only:** Supports `+`, `-`, `*`, `/`, and `%` (modulo). No floating-point numbers, arrays, or bitwise operators (`&`, `|`).
+* **Unsigned literals:** Negative numbers (e.g., `-12`) are not parsed by the tokenizer. Use subtraction from zero or positive offsets instead (e.g., `0 - 12` or `x - 10`).
+* **Comparison operators:** Supports `=`, `<`, and `>` only (`<>` and `!=` are not supported).
+* **Newline behavior (`print`):** Modified for the Virt16 16×16 auto-wrapping console. `print` outputs text or numbers inline without a trailing newline; call `print ""` (an empty string) when you explicitly want a line break.
 
-Virt16 example
---------------
+## Virt16 Example
 
 From this directory, build the bundled example with:
 
 ```sh
 make
+```
+
+Then load the resulting binary into `virt16vm`.
+
+Because there is no filesystem support, uBASIC programs are embedded directly in C as a string (see `use-ubasic.c`). 
+Additional sample scripts—including 16×16 console demos-can be found in the `programs/` directory.
+
+## Credits & License
+
+* **Original Author:** [Adam Dunkels](http://dunkels.com/adam/ubasic/) (originally written during ACM/Usenix MobiSys 2006).
+* **License:** Released under the open-source 3-clause BSD-style license.
